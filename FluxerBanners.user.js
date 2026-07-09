@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Fluxer Banners
-// @version      1.0
+// @version      1.5
 // @match        https://web.fluxer.app/*
 // @grant        GM_xmlhttpRequest
 // ==/UserScript==
@@ -40,21 +40,32 @@
         }
     });
 
-
     function update() {
+        let user = null;
 
-        let user =
-            document.querySelector('[class*="screenReaderLabel"]')
-                ?.textContent.replace("User Profile:", "").trim()
-            ||
-            document.querySelector('[class*="usernameButton"]')
-                ?.textContent.trim();
+        const profileCard = document.querySelector('[class*="ProfileCardLayout"]');
 
+        if (profileCard) {
+            user =
+                profileCard.querySelector('[class*="screenReaderLabel"]')
+                    ?.textContent.replace("User Profile:", "").trim()
+                ||
+                profileCard.querySelector('[class*="usernameButton"]')
+                    ?.textContent.trim();
+        }
+
+        if (!user) {
+            user =
+                document.querySelector('[class*="screenReaderLabel"]')
+                    ?.textContent.replace("User Profile:", "").trim()
+                ||
+                document.querySelector('[class*="usernameButton"]')
+                    ?.textContent.trim();
+        }
 
         const mobileProfile = document.querySelector(
             '[class*="UserProfileMobileSheet"]'
         );
-
 
         if (mobileProfile) {
 
@@ -62,42 +73,33 @@
                 '[class*="fullTag___"]'
             )?.textContent.trim();
 
-
             const username = mobileProfile.querySelector(
                 '[class*="username___"]'
             )?.textContent.trim();
-
 
             const discriminator = mobileProfile.querySelector(
                 '[class*="discriminator___"]'
             )?.textContent.trim();
 
-
             if (fullTag) {
                 user = fullTag;
-            }
-            else if (username && discriminator) {
+            } else if (username && discriminator) {
                 user = username + discriminator;
             }
-
-
-            console.log(
-                `[Fluxer Banners] Mobile detected: ${user}`
-            );
         }
-
 
         if (!user) return;
 
+        console.log(`[Fluxer Banners] Found user: ${user}`);
 
         const image = banners[user];
-
 
         if (!image) {
             console.log(`[Fluxer Banners] No banner for ${user}`);
             return;
         }
 
+        console.log(`[Fluxer Banners] Found banner for ${user}`);
 
         if (cache[image]) {
             console.log(`[Fluxer Banners] Applied cached banner for ${user}`);
@@ -105,15 +107,12 @@
             return;
         }
 
-
         console.log(`[Fluxer Banners] Downloading banner for ${user}`);
-
 
         GM_xmlhttpRequest({
             method: "GET",
             url: image,
             responseType: "blob",
-
             onload: ({ response }) => {
 
                 cache[image] = URL.createObjectURL(response);
@@ -121,9 +120,7 @@
                 console.log(`[Fluxer Banners] Banner cached for ${user}`);
 
                 setBanner(cache[image]);
-
             },
-
             onerror: () => {
                 console.error(
                     `[Fluxer Banners] Failed to download banner for ${user}`
@@ -131,7 +128,6 @@
             }
         });
     }
-
 
     function setBanner(url) {
 
