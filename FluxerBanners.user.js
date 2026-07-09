@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Fluxer Banners
-// @version      1.5
+// @version      1.0
 // @match        https://web.fluxer.app/*
 // @grant        GM_xmlhttpRequest
 // ==/UserScript==
