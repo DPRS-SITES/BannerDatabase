@@ -61,6 +61,11 @@
                 ||
                 document.querySelector('[class*="usernameButton"]')
                     ?.textContent.trim();
+
+            const avataruploader = document.getElementsByClassName('AvatarUploader.module__label___ZDI5OT').item(0)
+            if(avataruploader){
+                user = document.querySelector('[class*="usernameButton"]')?.textContent.trim();
+            }
         }
 
         const mobileProfile = document.querySelector(
@@ -86,6 +91,15 @@
             } else if (username && discriminator) {
                 user = username + discriminator;
             }
+        }
+
+        const youPage = document.getElementsByClassName('YouPage.module__bannerDefault___XzI4ZG').item(0)
+
+        if(youPage){
+            const fullTag = document.getElementsByClassName('YouPage.module__fullTag___XzI4ZG').item(0)
+            ?.textContent.trim();
+
+            user = fullTag
         }
 
         if (!user) return;
@@ -135,7 +149,8 @@
             [
                 '[class*="bannerImage"]',
                 '[class*="ProfileCardBanner"][class*="banner"]',
-                '[class*="UserProfileMobileSheet"] [class*="bannerColor"]'
+                '[class*="UserProfileMobileSheet"] [class*="bannerColor"]',
+                '[class="YouPage.module__bannerDefault___XzI4ZG"'
             ].join(",")
         ).forEach(banner => {
 
