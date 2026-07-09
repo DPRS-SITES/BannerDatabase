@@ -40,19 +40,64 @@
         }
     });
 
+
     function update() {
-        const user =
+
+        let user =
             document.querySelector('[class*="screenReaderLabel"]')
                 ?.textContent.replace("User Profile:", "").trim()
             ||
             document.querySelector('[class*="usernameButton"]')
                 ?.textContent.trim();
 
+
+        const mobileProfile = document.querySelector(
+            '[class*="UserProfileMobileSheet"]'
+        );
+
+
+        if (mobileProfile) {
+
+            const fullTag = mobileProfile.querySelector(
+                '[class*="fullTag___"]'
+            )?.textContent.trim();
+
+
+            const username = mobileProfile.querySelector(
+                '[class*="username___"]'
+            )?.textContent.trim();
+
+
+            const discriminator = mobileProfile.querySelector(
+                '[class*="discriminator___"]'
+            )?.textContent.trim();
+
+
+            if (fullTag) {
+                user = fullTag;
+            }
+            else if (username && discriminator) {
+                user = username + discriminator;
+            }
+
+
+            console.log(
+                `[Fluxer Banners] Mobile detected: ${user}`
+            );
+        }
+
+
         if (!user) return;
+
 
         const image = banners[user];
 
-        if (!image) return;
+
+        if (!image) {
+            console.log(`[Fluxer Banners] No banner for ${user}`);
+            return;
+        }
+
 
         if (cache[image]) {
             console.log(`[Fluxer Banners] Applied cached banner for ${user}`);
@@ -60,34 +105,51 @@
             return;
         }
 
+
         console.log(`[Fluxer Banners] Downloading banner for ${user}`);
+
 
         GM_xmlhttpRequest({
             method: "GET",
             url: image,
             responseType: "blob",
+
             onload: ({ response }) => {
+
                 cache[image] = URL.createObjectURL(response);
 
                 console.log(`[Fluxer Banners] Banner cached for ${user}`);
 
                 setBanner(cache[image]);
+
             },
+
             onerror: () => {
-                console.error(`[Fluxer Banners] Failed to download banner for ${user}`);
+                console.error(
+                    `[Fluxer Banners] Failed to download banner for ${user}`
+                );
             }
         });
     }
 
+
     function setBanner(url) {
-        document
-            .querySelectorAll(
-                '[class*="bannerImage"], [class*="ProfileCardBanner"][class*="banner"]'
-            )
-            .forEach(banner => {
-                banner.style.backgroundImage = `url("${url}")`;
-                banner.style.backgroundSize = "cover";
-                banner.style.backgroundPosition = "center";
-            });
+
+        document.querySelectorAll(
+            [
+                '[class*="bannerImage"]',
+                '[class*="ProfileCardBanner"][class*="banner"]',
+                '[class*="UserProfileMobileSheet"] [class*="bannerColor"]'
+            ].join(",")
+        ).forEach(banner => {
+
+            banner.style.backgroundImage = `url("${url}")`;
+            banner.style.backgroundSize = "cover";
+            banner.style.backgroundPosition = "center";
+            banner.style.backgroundRepeat = "no-repeat";
+
+        });
+
     }
+
 })();
