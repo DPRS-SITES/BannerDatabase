@@ -6,7 +6,7 @@
 // ==/UserScript==
 
 (() => {
-    const BACKEND = "https://codeberg.org/api/v1/repos/DPRS/FluxerBanners/raw/banners.json?ref=main";
+    const BACKEND = "https://codeberg.org/api/v1/repos/DPRS/BannerDatabase/raw/banners.json?ref=main";
 
     let banners = {};
     const cache = {};
