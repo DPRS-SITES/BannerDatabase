@@ -6,7 +6,7 @@
 // ==/UserScript==
 
 (() => {
-    const BACKEND = "https://codeberg.org/api/v1/repos/DPRS/FluxerBanners/raw/banners.json?ref=main";
+    const BACKEND = "https://codeberg.org/api/v1/repos/FluxerBanners/FluxerBanners/raw/banners.json?ref=main";
 
     let banners = {};
     const cache = {};
@@ -142,6 +142,8 @@
                 pending.delete(image);
 
                 console.log(`[Fluxer Banners] Banner cached for ${user}`);
+
+                const currentUser = getUser();
 
                 if (currentUser === user) {
                     setBanner(cache[image]);
