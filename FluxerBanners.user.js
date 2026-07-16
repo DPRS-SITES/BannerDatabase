@@ -10,6 +10,7 @@
 
     let banners = {};
     const cache = {};
+    const pending = new Set();
 
     console.log("[Fluxer Banners] Fetching backend...");
 
@@ -40,7 +41,7 @@
         }
     });
 
-    function update() {
+    function getUser() {
         let user = null;
 
         const profileCard = document.querySelector('[class*="ProfileCardLayout"]');
@@ -102,25 +103,33 @@
             user = fullTag
         }
 
-        if (!user) return;
+        return user;
+    }
 
-        console.log(`[Fluxer Banners] Found user: ${user}`);
+    function update() {
+        const user = getUser();
+
+        if (!user) return;
 
         const image = banners[user];
 
         if (!image) {
-            console.log(`[Fluxer Banners] No banner for ${user}`);
             return;
         }
 
-        console.log(`[Fluxer Banners] Found banner for ${user}`);
-
         if (cache[image]) {
-            console.log(`[Fluxer Banners] Applied cached banner for ${user}`);
             setBanner(cache[image]);
             return;
         }
 
+        if (pending.has(image)) {
+            return;
+        }
+
+        pending.add(image);
+
+        console.log(`[Fluxer Banners] Found user: ${user}`);
+        console.log(`[Fluxer Banners] Found banner for ${user}`);
         console.log(`[Fluxer Banners] Downloading banner for ${user}`);
 
         GM_xmlhttpRequest({
@@ -130,12 +139,20 @@
             onload: ({ response }) => {
 
                 cache[image] = URL.createObjectURL(response);
+                pending.delete(image);
 
                 console.log(`[Fluxer Banners] Banner cached for ${user}`);
 
-                setBanner(cache[image]);
+                if (currentUser === user) {
+                    setBanner(cache[image]);
+                } else {
+                    console.log(
+                        `[Fluxer Banners] ${user}'s banner finished after the profile changed to ${currentUser}; cached but not applied.`
+                    );
+                }
             },
             onerror: () => {
+                pending.delete(image);
                 console.error(
                     `[Fluxer Banners] Failed to download banner for ${user}`
                 );
